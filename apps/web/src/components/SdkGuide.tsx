@@ -21,12 +21,12 @@ const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     whatHappens:
       'Load the open-source AGILCRYPT scanner in your Node.js service, browser app, or Python environment. Zero external runtime dependencies are required.',
     code: {
-      node: `npm install @agilcrypt/core
+      node: `npm install @quantumizers/agilcrypt
 
-import { scanProject } from '@agilcrypt/core';`,
-      browser: `npm install @agilcrypt/core
+import { scanProject } from '@quantumizers/agilcrypt';`,
+      browser: `npm install @quantumizers/agilcrypt
 
-import { scanVirtualFiles } from '@agilcrypt/core/browser';`,
+import { scanVirtualFiles } from '@quantumizers/agilcrypt/browser';`,
       python: `pip install -e ./packages/python-sdk
 
 from agilcrypt import scan_project`
@@ -196,14 +196,14 @@ python -m agilcrypt ./my-project --format json`;
             className={`tab ${sdkMode === 'node' ? 'active' : ''}`}
             onClick={() => setSdkMode('node')}
           >
-            Node.js Library (@agilcrypt/core)
+            Node.js Library (@quantumizers/agilcrypt)
           </button>
           <button
             type="button"
             className={`tab ${sdkMode === 'browser' ? 'active' : ''}`}
             onClick={() => setSdkMode('browser')}
           >
-            Browser SDK (@agilcrypt/core/browser)
+            Browser SDK (@quantumizers/agilcrypt/browser)
           </button>
           <button
             type="button"

@@ -99,7 +99,7 @@ export function generateCycloneDxCbom(
         components: [
           {
             type: 'application',
-            name: '@agilcrypt/core',
+            name: '@quantumizers/agilcrypt',
             version: toolVersion
           }
         ]

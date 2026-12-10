@@ -3,7 +3,7 @@ import {
   getMatchingRulesForFile,
   scanVirtualFiles,
   type VirtualFile
-} from '@agilcrypt/core/browser';
+} from '@quantumizers/agilcrypt/browser';
 import type { ScanResult } from './types';
 
 const MAX_FILE_BYTES = 1024 * 1024; // 1 MB

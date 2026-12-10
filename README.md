@@ -13,7 +13,7 @@ AGILCRYPT is an open-source, **100% client-side** **Cryptography Bill of Materia
 
 | Package / App | Name | Purpose |
 | :--- | :--- | :--- |
-| **Node.js & Browser Core** | `@agilcrypt/core` | Core scanner, CycloneDX 1.6 CBOM generator, and Crypto-Agility scorer (`./browser` export for zero-Node environments) |
+| **Node.js & Browser Core** | `@quantumizers/agilcrypt` | Core scanner, CycloneDX 1.6 CBOM generator, and Crypto-Agility scorer (`./browser` export for zero-Node environments) |
 | **Node.js CLI** | `agilcrypt-cli` | Terminal & CI/CD scanner (`npx agilcrypt-cli <path>`) |
 | **Python SDK & CLI** | `agilcrypt` | Zero-dependency Python 3.9+ SDK and `agilcrypt-cli` (`python -m agilcrypt`) |
 | **Web App** | `@agilcrypt/web` | 100% browser-native UI (`apps/web`) with zero server or code uploads |
@@ -113,10 +113,10 @@ python -m unittest discover -s packages/python-sdk/tests -t packages/python-sdk 
 
 ## Using the Libraries & CLIs
 
-### Node.js Library (`@agilcrypt/core`)
+### Node.js Library (`@quantumizers/agilcrypt`)
 
 ```ts
-import { scanProject } from '@agilcrypt/core';
+import { scanProject } from '@quantumizers/agilcrypt';
 import fs from 'node:fs/promises';
 
 const result = await scanProject({
@@ -129,10 +129,10 @@ console.log('PQC Readiness:', result.agilityReport.pqcReadinessPercent + '%');
 await fs.writeFile('cbom.cdx.json', JSON.stringify(result.cbom, null, 2));
 ```
 
-### Browser SDK (`@agilcrypt/core/browser`)
+### Browser SDK (`@quantumizers/agilcrypt/browser`)
 
 ```ts
-import { scanVirtualFiles } from '@agilcrypt/core/browser';
+import { scanVirtualFiles } from '@quantumizers/agilcrypt/browser';
 
 const result = scanVirtualFiles(
   [{ relativePath: 'auth.ts', content: 'crypto.createHash("md5")' }],
@@ -175,7 +175,7 @@ python -m agilcrypt ./examples/sample-app --out sample.cbom.cdx.json
 
 ```bash
 # Publish Node.js & Browser library to npm
-npm publish --workspace=@agilcrypt/core --access public
+npm publish --workspace=@quantumizers/agilcrypt --access public
 
 # Build & publish Python SDK to PyPI
 cd packages/python-sdk

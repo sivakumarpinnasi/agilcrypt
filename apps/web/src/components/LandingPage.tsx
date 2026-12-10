@@ -219,8 +219,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div>
               <h3>Node.js &amp; Browser Library</h3>
               <p>
-                Integrate <code className="mono">@agilcrypt/core</code> and{' '}
-                <code className="mono">@agilcrypt/core/browser</code> into CI pipelines or web apps
+                Integrate <code className="mono">@quantumizers/agilcrypt</code> and{' '}
+                <code className="mono">@quantumizers/agilcrypt/browser</code> into CI pipelines or web apps
                 with full TypeScript types.
               </p>
             </div>

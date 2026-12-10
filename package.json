@@ -10,8 +10,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=@agilcrypt/web",
-    "build": "npm run build --workspace=@agilcrypt/core && npm run build --workspace=@agilcrypt/web",
+    "build": "npm run build --workspace=@quantumizers/agilcrypt && npm run build --workspace=@agilcrypt/web",
     "preview": "npm run preview --workspace=@agilcrypt/web",
-    "test": "npm test --workspace=@agilcrypt/core"
+    "test": "npm test --workspace=@quantumizers/agilcrypt"
   }
 }
