@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
+import type { CryptoFinding as CoreCryptoFinding } from '@quantumizers/agilcrypt/browser';
 import { ScanResult } from './types';
 import {
   scanDirectoryHandleInBrowser,
@@ -14,8 +15,10 @@ import { AgilityPanel } from './components/AgilityPanel';
 import { CbomViewer } from './components/CbomViewer';
 import { SdkGuide } from './components/SdkGuide';
 import { ExamplesPage } from './components/ExamplesPage';
+import { AboutPqcPage } from './components/AboutPqcPage';
+import { ChangelogPage } from './components/ChangelogPage';
 
-type Page = 'home' | 'scanner' | 'sdk' | 'examples';
+type Page = 'home' | 'examples' | 'scanner' | 'sdk' | 'about' | 'changelog';
 type ScannerTab = 'findings' | 'agility' | 'cbom';
 
 export function App() {
@@ -30,18 +33,6 @@ export function App() {
     setPage(nextPage);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToAbout = () => {
-    setMobileMenuOpen(false);
-    if (page !== 'home') {
-      setPage('home');
-      setTimeout(() => {
-        document.getElementById('about-pqc')?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    } else {
-      document.getElementById('about-pqc')?.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   const handlePickDirectory = async () => {
@@ -92,6 +83,15 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navItems: Array<{ id: Page; label: string }> = [
+    { id: 'home', label: 'Home' },
+    { id: 'examples', label: 'Examples' },
+    { id: 'scanner', label: 'Scanner' },
+    { id: 'sdk', label: 'SDK & Steps' },
+    { id: 'about', label: 'About PQC' },
+    { id: 'changelog', label: 'Changelog' }
+  ];
+
   return (
     <>
       <header className="site-header">
@@ -104,37 +104,16 @@ export function App() {
           </button>
 
           <nav className="nav" aria-label="Primary Navigation">
-            <button
-              type="button"
-              className={`nav-btn ${page === 'home' ? 'active' : ''}`}
-              onClick={() => navigate('home')}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${page === 'examples' ? 'active' : ''}`}
-              onClick={() => navigate('examples')}
-            >
-              Examples
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${page === 'scanner' ? 'active' : ''}`}
-              onClick={() => navigate('scanner')}
-            >
-              Scanner
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${page === 'sdk' ? 'active' : ''}`}
-              onClick={() => navigate('sdk')}
-            >
-              SDK &amp; Steps
-            </button>
-            <button type="button" className="nav-btn" onClick={scrollToAbout}>
-              About PQC
-            </button>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`nav-btn ${page === item.id ? 'active' : ''}`}
+                onClick={() => navigate(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
           <div className="header-actions">
@@ -155,37 +134,16 @@ export function App() {
         </div>
 
         <div className={`mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
-          <button
-            type="button"
-            className={`nav-btn ${page === 'home' ? 'active' : ''}`}
-            onClick={() => navigate('home')}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${page === 'examples' ? 'active' : ''}`}
-            onClick={() => navigate('examples')}
-          >
-            Examples
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${page === 'scanner' ? 'active' : ''}`}
-            onClick={() => navigate('scanner')}
-          >
-            Scanner
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${page === 'sdk' ? 'active' : ''}`}
-            onClick={() => navigate('sdk')}
-          >
-            SDK &amp; Steps
-          </button>
-          <button type="button" className="nav-btn" onClick={scrollToAbout}>
-            About PQC
-          </button>
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-btn ${page === item.id ? 'active' : ''}`}
+              onClick={() => navigate(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
           <button
             type="button"
             className="btn btn-primary"
@@ -242,14 +200,18 @@ export function App() {
                     className={`tab ${activeTab === 'cbom' ? 'active' : ''}`}
                     onClick={() => setActiveTab('cbom')}
                   >
-                    CycloneDX 1.6 CBOM
+                    CycloneDX 1.6 CBOM &amp; SARIF
                   </button>
                 </div>
 
                 {activeTab === 'findings' && <FindingsTable findings={result.findings} />}
                 {activeTab === 'agility' && <AgilityPanel report={result.agilityReport} />}
                 {activeTab === 'cbom' && (
-                  <CbomViewer cbom={result.cbom} projectName={result.projectName} />
+                  <CbomViewer
+                    cbom={result.cbom}
+                    findings={result.findings as unknown as CoreCryptoFinding[]}
+                    projectName={result.projectName}
+                  />
                 )}
               </>
             ) : (
@@ -265,7 +227,7 @@ export function App() {
                     Scan Sample App Now
                   </button>
                   <button type="button" className="btn" onClick={() => navigate('examples')}>
-                    View Examples &amp; How It Works
+                    View Examples
                   </button>
                 </div>
               </div>
@@ -276,16 +238,33 @@ export function App() {
         {page === 'examples' && <ExamplesPage onRunSampleScan={handleScanSample} />}
 
         {page === 'sdk' && <SdkGuide onRunSampleScan={handleScanSample} />}
+
+        {page === 'about' && (
+          <AboutPqcPage
+            onOpenScanner={() => navigate('scanner')}
+            onOpenChangelog={() => navigate('changelog')}
+          />
+        )}
+
+        {page === 'changelog' && <ChangelogPage />}
       </main>
 
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-copy">
-            <strong>AGILCRYPT</strong> · &copy; {new Date().getFullYear()}{' '}
+            <strong>AGILCRYPT v0.2.0</strong> · &copy; {new Date().getFullYear()}{' '}
             <strong>Quantumizers</strong> &amp; <strong>Ojanvu Quantum Labs</strong>. All rights
             reserved. Open Source under the MIT License.
           </div>
           <div className="footer-links">
+            <button
+              type="button"
+              className="footer-link"
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+              onClick={() => navigate('changelog')}
+            >
+              Changelog
+            </button>
             <a
               className="footer-link"
               href="https://www.npmjs.com/package/@quantumizers/agilcrypt"
@@ -293,6 +272,14 @@ export function App() {
               rel="noreferrer"
             >
               npm (@quantumizers/agilcrypt)
+            </a>
+            <a
+              className="footer-link"
+              href="https://pypi.org/project/agilcrypt/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              PyPI (agilcrypt)
             </a>
             <a
               className="footer-link"

@@ -72,6 +72,35 @@ export function getMatchingRulesForFile(relativePath: string): CryptoRule[] {
   });
 }
 
+function isCommentOnlyLine(lineText: string, inBlockComment: boolean): { skip: boolean; nextInBlock: boolean } {
+  const trimmed = lineText.trim();
+  if (!trimmed) return { skip: true, nextInBlock: inBlockComment };
+
+  if (inBlockComment) {
+    const endIdx = trimmed.indexOf('*/');
+    if (endIdx >= 0) {
+      const remainder = trimmed.slice(endIdx + 2).trim();
+      return { skip: remainder.length === 0, nextInBlock: false };
+    }
+    return { skip: true, nextInBlock: true };
+  }
+
+  if (trimmed.startsWith('//') || trimmed.startsWith('#')) {
+    return { skip: true, nextInBlock: false };
+  }
+
+  if (trimmed.startsWith('/*')) {
+    const endIdx = trimmed.indexOf('*/', 2);
+    if (endIdx < 0) {
+      return { skip: true, nextInBlock: true };
+    }
+    const remainder = trimmed.slice(endIdx + 2).trim();
+    return { skip: remainder.length === 0, nextInBlock: false };
+  }
+
+  return { skip: false, nextInBlock: false };
+}
+
 export function scanVirtualFiles(
   files: VirtualFile[],
   options: { projectName?: string; targetPath?: string; skippedFiles?: number } = {}
@@ -96,8 +125,13 @@ export function scanVirtualFiles(
     const lines = file.content.split(/\r?\n/);
 
     for (const rule of matchingRules) {
+      let inBlockComment = false;
       for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
         const lineText = lines[lineIdx];
+        const commentState = isCommentOnlyLine(lineText, inBlockComment);
+        inBlockComment = commentState.nextInBlock;
+        if (commentState.skip) continue;
+
         const regex = new RegExp(rule.pattern.source, rule.pattern.flags);
         let match: RegExpExecArray | null;
 

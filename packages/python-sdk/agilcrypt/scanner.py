@@ -27,6 +27,31 @@ def _infer_quantum_safety(name: str, fallback: str) -> str:
     return "unknown"
 
 
+def _is_comment_only_line(line_text: str, in_block: bool) -> Tuple[bool, bool]:
+    trimmed = line_text.strip()
+    if not trimmed:
+        return True, in_block
+
+    if in_block:
+        end_idx = trimmed.find("*/")
+        if end_idx >= 0:
+            rem = trimmed[end_idx + 2 :].strip()
+            return len(rem) == 0, False
+        return True, True
+
+    if trimmed.startswith("//") or trimmed.startswith("#"):
+        return True, False
+
+    if trimmed.startswith("/*"):
+        end_idx = trimmed.find("*/", 2)
+        if end_idx < 0:
+            return True, True
+        rem = trimmed[end_idx + 2 :].strip()
+        return len(rem) == 0, False
+
+    return False, False
+
+
 def scan_files(
     target_path: str,
     ignore_dirs: Optional[Set[str]] = None,
@@ -69,7 +94,11 @@ def scan_files(
             scanned_files += 1
             rel_path = file_path.relative_to(root).as_posix()
 
+            in_block = False
             for line_idx, line_text in enumerate(content.splitlines(), start=1):
+                skip_line, in_block = _is_comment_only_line(line_text, in_block)
+                if skip_line:
+                    continue
                 for rule in matching_rules:
                     for match in rule.pattern.finditer(line_text):
                         algo_name = (

@@ -151,14 +151,14 @@ npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project
 # Export CycloneDX 1.6 CBOM to file
 npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project --out project.cbom.cdx.json
 
-# Output full JSON (findings + agilityReport + cbom)
-npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project --format json`;
+# Export SARIF 2.1.0 & enforce CI/CD policy gates
+npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project --format sarif --out results.sarif.json --min-score 70 --fail-on critical`;
 
-  const pythonCliCode = `# Run Python CLI after installing packages/python-sdk
+  const pythonCliCode = `# Install from PyPI: pip install agilcrypt
 python -m agilcrypt ./my-project --out cbom.cdx.json
 
-# Output full JSON report
-python -m agilcrypt ./my-project --format json`;
+# Export SARIF 2.1.0 & enforce CI/CD policy gates
+python -m agilcrypt ./my-project --format sarif --out results.sarif.json --min-score 70 --fail-on critical`;
 
   return (
     <div style={{ display: 'grid', gap: 20 }}>

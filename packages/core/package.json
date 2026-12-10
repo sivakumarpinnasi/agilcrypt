@@ -1,6 +1,6 @@
 {
   "name": "@quantumizers/agilcrypt",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "AGILCRYPT: Know Your Cryptography. Prepare for Quantum. Open-source CycloneDX 1.6 CBOM, Crypto-Agility & PQC readiness library and CLI.",
   "keywords": [

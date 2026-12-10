@@ -10,7 +10,7 @@ function createUuid(): string {
 export function generateCycloneDxCbom(
   findings: CryptoFinding[],
   projectName: string,
-  toolVersion = '0.1.0'
+  toolVersion = '0.2.0'
 ): CycloneDxCbom {
   const grouped = new Map<string, CryptoFinding[]>();
 

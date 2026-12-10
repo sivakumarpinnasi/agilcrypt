@@ -4,6 +4,7 @@ from typing import Optional, Set
 from .agility import assess_crypto_agility
 from .cyclonedx import generate_cyclonedx_cbom
 from .models import AgilityRecommendation, AgilityReport, CryptoFinding, ScanResult
+from .sarif import generate_sarif_report
 from .scanner import scan_files
 
 __all__ = [
@@ -11,6 +12,7 @@ __all__ = [
     "scan_files",
     "assess_crypto_agility",
     "generate_cyclonedx_cbom",
+    "generate_sarif_report",
     "CryptoFinding",
     "AgilityReport",
     "AgilityRecommendation",

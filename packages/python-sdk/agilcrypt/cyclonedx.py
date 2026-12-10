@@ -8,7 +8,7 @@ from .models import CryptoFinding
 def generate_cyclonedx_cbom(
     findings: List[CryptoFinding],
     project_name: str,
-    tool_version: str = "0.1.0",
+    tool_version: str = "0.2.0",
 ) -> Dict[str, Any]:
     grouped: Dict[str, List[CryptoFinding]] = {}
     for f in findings:
