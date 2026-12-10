@@ -217,11 +217,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Code2 size={20} strokeWidth={1.75} />
             </div>
             <div>
-              <h3>Node.js &amp; Browser Library</h3>
+              <h3>Published on npm (@quantumizers/agilcrypt)</h3>
               <p>
-                Integrate <code className="mono">@quantumizers/agilcrypt</code> and{' '}
-                <code className="mono">@quantumizers/agilcrypt/browser</code> into CI pipelines or web apps
-                with full TypeScript types.
+                Install <code className="mono">npm i @quantumizers/agilcrypt</code> for Node.js,{' '}
+                <code className="mono">@quantumizers/agilcrypt/browser</code>, and{' '}
+                <code className="mono">agilcrypt-cli</code>.
               </p>
             </div>
           </button>

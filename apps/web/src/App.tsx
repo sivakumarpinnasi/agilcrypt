@@ -277,6 +277,34 @@ export function App() {
 
         {page === 'sdk' && <SdkGuide onRunSampleScan={handleScanSample} />}
       </main>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div className="footer-copy">
+            <strong>AGILCRYPT</strong> · &copy; {new Date().getFullYear()}{' '}
+            <strong>Quantumizers</strong> &amp; <strong>Ojanvu Quantum Labs</strong>. All rights
+            reserved. Open Source under the MIT License.
+          </div>
+          <div className="footer-links">
+            <a
+              className="footer-link"
+              href="https://www.npmjs.com/package/@quantumizers/agilcrypt"
+              target="_blank"
+              rel="noreferrer"
+            >
+              npm (@quantumizers/agilcrypt)
+            </a>
+            <a
+              className="footer-link"
+              href="https://github.com/sivakumarpinnasi/agilcrypt"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub Repository
+            </a>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

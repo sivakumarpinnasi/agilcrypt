@@ -145,14 +145,14 @@ export const SdkGuide: React.FC<SdkGuideProps> = ({ onRunSampleScan }) => {
     setTimeout(() => setCopiedStep(null), 1600);
   };
 
-  const nodeCliCode = `# Scan a directory and print summary
-npx agilcrypt-cli ./path/to/project
+  const nodeCliCode = `# Run CLI directly via npx (no global install needed)
+npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project
 
 # Export CycloneDX 1.6 CBOM to file
-npx agilcrypt-cli ./path/to/project --out project.cbom.cdx.json
+npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project --out project.cbom.cdx.json
 
 # Output full JSON (findings + agilityReport + cbom)
-npx agilcrypt-cli ./path/to/project --format json`;
+npx -p @quantumizers/agilcrypt agilcrypt-cli ./path/to/project --format json`;
 
   const pythonCliCode = `# Run Python CLI after installing packages/python-sdk
 python -m agilcrypt ./my-project --out cbom.cdx.json
