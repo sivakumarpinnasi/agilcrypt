@@ -109,16 +109,8 @@ const CodeCard: React.FC<CodeCardProps> = ({ title, subtitle, badge, code }) => 
 
   return (
     <div className="card">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: 12,
-          marginBottom: 12
-        }}
-      >
-        <div>
+      <div className="card-header-row" style={{ marginBottom: 12 }}>
+        <div className="card-header-text">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0 }}>{title}</h3>
             {badge && <span className="badge badge-info">{badge}</span>}
@@ -161,19 +153,11 @@ python -m agilcrypt ./my-project --out cbom.cdx.json
 python -m agilcrypt ./my-project --format sarif --out results.sarif.json --min-score 70 --fail-on critical`;
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div className="page-stack">
       {/* Step-by-Step SDK Walkthrough in Vertical List View */}
       <div className="card">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12
-          }}
-        >
-          <div>
+        <div className="card-header-row">
+          <div className="card-header-text">
             <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem' }}>
               How to Use the Library &amp; SDKs (Step-by-Step)
             </h2>

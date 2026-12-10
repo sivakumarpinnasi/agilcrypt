@@ -11,7 +11,7 @@ export const AboutPqcPage: React.FC<AboutPqcPageProps> = ({
   onOpenChangelog
 }) => {
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div className="page-stack">
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
           <span className="badge badge-info">Post-Quantum Cryptography</span>

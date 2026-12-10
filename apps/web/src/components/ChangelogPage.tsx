@@ -90,7 +90,7 @@ function badgeClassForType(type: 'Added' | 'Improved' | 'Fixed'): string {
 
 export const ChangelogPage: React.FC = () => {
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div className="page-stack">
       <div className="card">
         <h2 style={{ margin: '0 0 6px', fontSize: '1.3rem', fontFamily: 'var(--font-display)' }}>
           AGILCRYPT Releases &amp; Changelog

@@ -194,19 +194,10 @@ export const ExamplesPage: React.FC<ExamplesPageProps> = ({ onRunSampleScan }) =
   };
 
   return (
-    <div style={{ display: 'grid', gap: 18 }}>
+    <div className="page-stack">
       <div className="card">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 14
-          }}
-        >
-          <div>
+        <div className="card-header-row" style={{ marginBottom: 14 }}>
+          <div className="card-header-text">
             <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem' }}>
               Multi-Language Detection Examples
             </h2>
@@ -234,17 +225,8 @@ export const ExamplesPage: React.FC<ExamplesPageProps> = ({ onRunSampleScan }) =
           ))}
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 10,
-            flexWrap: 'wrap',
-            gap: 8
-          }}
-        >
-          <code>{activeExample.fileName}</code>
+        <div className="card-header-row" style={{ marginBottom: 10, alignItems: 'center' }}>
+          <code style={{ wordBreak: 'break-all' }}>{activeExample.fileName}</code>
           <button type="button" className="btn" onClick={handleCopy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy Example'}
