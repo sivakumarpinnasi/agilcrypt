@@ -1,0 +1,17 @@
+{
+  "name": "agilcrypt",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "AGILCRYPT: Know Your Cryptography. Prepare for Quantum. Cryptographic discovery, crypto-agility intelligence, and post-quantum readiness.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@agilcrypt/web",
+    "build": "npm run build --workspace=@agilcrypt/core && npm run build --workspace=@agilcrypt/web",
+    "preview": "npm run preview --workspace=@agilcrypt/web",
+    "test": "npm test --workspace=@agilcrypt/core"
+  }
+}

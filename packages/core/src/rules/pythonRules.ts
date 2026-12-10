@@ -1,0 +1,100 @@
+import { CryptoRule } from '../types.js';
+
+const PY_EXTS = ['.py'];
+
+export const pythonRules: CryptoRule[] = [
+  {
+    id: 'py-hashlib-weak',
+    name: 'Python Weak Hash (MD5 / SHA-1)',
+    description: 'Detects hashlib.md5 or hashlib.sha1 usage in Python.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\bhashlib\.(md5|sha1)\s*\(|\bhashlib\.new\s*\(\s*['"](md5|sha1)['"]/gi,
+    assetType: 'algorithm',
+    primitive: 'hash',
+    algorithmName: (m) => (m[1] || m[2]).toUpperCase(),
+    quantumSafety: 'quantum-weak',
+    agility: 'hardcoded',
+    severity: 'high',
+    pqcReplacement: 'SHA-256 / SHA3-256',
+    recommendation: 'Replace MD5/SHA-1 with hashlib.sha256 or hashlib.sha3_256 and make the hash function configurable.'
+  },
+  {
+    id: 'py-hashlib-sha2-sha3',
+    name: 'Python SHA-2 / SHA-3 Hash',
+    description: 'Detects hashlib SHA-256/384/512 and SHA-3 usage.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\bhashlib\.(sha256|sha384|sha512|sha3_256|sha3_512)\s*\(/gi,
+    assetType: 'algorithm',
+    primitive: 'hash',
+    algorithmName: (m) => m[1].toUpperCase().replace('_', '-'),
+    quantumSafety: 'quantum-safe',
+    agility: 'hardcoded',
+    severity: 'info',
+    recommendation: 'Quantum-safe hash function. Consider abstracting hash selection via configuration.'
+  },
+  {
+    id: 'py-rsa-keygen',
+    name: 'Python RSA Key Generation (cryptography / PyCryptodome)',
+    description: 'Detects rsa.generate_private_key or Crypto.PublicKey.RSA.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\b(?:rsa\.generate_private_key|RSA\.generate)\s*\(/g,
+    assetType: 'algorithm',
+    primitive: 'pke',
+    algorithmName: 'RSA',
+    quantumSafety: 'quantum-vulnerable',
+    agility: 'hardcoded',
+    severity: 'critical',
+    pqcReplacement: 'ML-KEM / ML-DSA (via liboqs-python)',
+    recommendation: 'RSA is quantum-vulnerable. Introduce an asymmetric crypto abstraction layer to support PQC/hybrid algorithms.'
+  },
+  {
+    id: 'py-ecc-ecdsa',
+    name: 'Python ECC / Ed25519 / X25519',
+    description: 'Detects ec.generate_private_key, Ed25519PrivateKey, or X25519PrivateKey.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\b(?:ec\.generate_private_key|Ed25519PrivateKey|X25519PrivateKey|ECC\.generate)\b/g,
+    assetType: 'algorithm',
+    primitive: 'key-agree',
+    algorithmName: 'ECC',
+    quantumSafety: 'quantum-vulnerable',
+    agility: 'hardcoded',
+    severity: 'critical',
+    pqcReplacement: 'ML-KEM-768 / ML-DSA-65',
+    recommendation: 'ECC is vulnerable to quantum attacks. Plan migration to NIST PQC standards.'
+  },
+  {
+    id: 'py-aes-cipher',
+    name: 'Python AES / ChaCha20 Cipher',
+    description: 'Detects AES or ChaCha20Poly1305 in Python cryptography or PyCryptodome.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\b(?:algorithms\.AES|AES\.new|ChaCha20Poly1305|AESGCM)\b/g,
+    assetType: 'algorithm',
+    primitive: 'ae',
+    algorithmName: (m) => (m[0].includes('ChaCha') ? 'ChaCha20-Poly1305' : 'AES'),
+    quantumSafety: 'quantum-safe',
+    agility: 'hardcoded',
+    severity: 'low',
+    recommendation: 'Ensure 256-bit keys and authenticated modes (GCM / ChaCha20-Poly1305) are used.'
+  },
+  {
+    id: 'py-ssl-tls-legacy',
+    name: 'Python Legacy SSL/TLS Protocol',
+    description: 'Detects deprecated TLSv1 / TLSv1_1 / SSLv23 usage.',
+    ecosystems: ['python'],
+    extensions: PY_EXTS,
+    pattern: /\bssl\.(PROTOCOL_SSLv23|PROTOCOL_TLSv1(?:_1)?|TLSVersion\.TLSv1(?:_1)?)\b/g,
+    assetType: 'protocol',
+    primitive: 'protocol',
+    algorithmName: (m) => m[1],
+    quantumSafety: 'quantum-vulnerable',
+    agility: 'hardcoded',
+    severity: 'high',
+    pqcReplacement: 'TLS 1.3 with hybrid X25519+ML-KEM-768',
+    recommendation: 'Upgrade to TLS 1.3 via ssl.create_default_context() with minimum_version = TLSVersion.TLSv1_3.'
+  }
+];

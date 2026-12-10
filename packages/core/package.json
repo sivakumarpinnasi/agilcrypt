@@ -1,0 +1,45 @@
+{
+  "name": "@agilcrypt/core",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "AGILCRYPT: Know Your Cryptography. Prepare for Quantum. Open-source CycloneDX 1.6 CBOM, Crypto-Agility & PQC readiness library and CLI.",
+  "keywords": [
+    "agilcrypt",
+    "cbom",
+    "cyclonedx",
+    "crypto-agility",
+    "pqc",
+    "post-quantum-cryptography",
+    "security",
+    "sbom"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "agilcrypt-cli": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/scanner.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
