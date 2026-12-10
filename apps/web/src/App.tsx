@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
 import type { CryptoFinding as CoreCryptoFinding } from '@quantumizers/agilcrypt/browser';
 import { ScanResult } from './types';
@@ -21,18 +21,56 @@ import { ChangelogPage } from './components/ChangelogPage';
 type Page = 'home' | 'examples' | 'scanner' | 'sdk' | 'about' | 'changelog';
 type ScannerTab = 'findings' | 'agility' | 'cbom';
 
+const PAGE_TO_PATH: Record<Page, string> = {
+  home: '/',
+  examples: '/examples',
+  scanner: '/scanner',
+  sdk: '/sdk',
+  about: '/about',
+  changelog: '/changelog'
+};
+
+function getPageFromPathname(pathname: string): Page {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const entry = (Object.entries(PAGE_TO_PATH) as Array<[Page, string]>).find(
+    ([, path]) => path === clean
+  );
+  return entry ? entry[0] : 'home';
+}
+
 export function App() {
-  const [page, setPage] = useState<Page>('home');
+  const [page, setPage] = useState<Page>(() => getPageFromPathname(window.location.pathname));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [activeTab, setActiveTab] = useState<ScannerTab>('findings');
 
+  useEffect(() => {
+    const onPopState = () => {
+      setPage(getPageFromPathname(window.location.pathname));
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const navigate = (nextPage: Page) => {
+    const targetUrl = PAGE_TO_PATH[nextPage];
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState({}, '', targetUrl);
+    }
     setPage(nextPage);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, nextPage: Page) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return; // Allow normal new-tab / middle-click behavior
+    }
+    e.preventDefault();
+    navigate(nextPage);
   };
 
   const handlePickDirectory = async () => {
@@ -47,7 +85,7 @@ export function App() {
       setLoading(true);
       const scanResult = await scanDirectoryHandleInBrowser(dirHandle);
       setResult(scanResult);
-      setPage('scanner');
+      navigate('scanner');
       setActiveTab('findings');
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -65,7 +103,7 @@ export function App() {
     try {
       const scanResult = await scanFileListInBrowser(files);
       setResult(scanResult);
-      setPage('scanner');
+      navigate('scanner');
       setActiveTab('findings');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to scan selected files.');
@@ -78,9 +116,8 @@ export function App() {
     setError(null);
     const scanResult = scanSampleInBrowser();
     setResult(scanResult);
-    setPage('scanner');
+    navigate('scanner');
     setActiveTab('findings');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navItems: Array<{ id: Page; label: string }> = [
@@ -96,31 +133,42 @@ export function App() {
     <>
       <header className="site-header">
         <div className="header-inner">
-          <button type="button" className="brand" onClick={() => navigate('home')}>
+          <a
+            href={PAGE_TO_PATH.home}
+            className="brand"
+            style={{ textDecoration: 'none' }}
+            onClick={(e) => handleLinkClick(e, 'home')}
+          >
             <span className="brand-mark">
               <ShieldCheck size={19} />
             </span>
             <span className="brand-title">AGILCRYPT</span>
-          </button>
+          </a>
 
           <nav className="nav" aria-label="Primary Navigation">
             {navItems.map((item) => (
-              <button
+              <a
                 key={item.id}
-                type="button"
+                href={PAGE_TO_PATH[item.id]}
                 className={`nav-btn ${page === item.id ? 'active' : ''}`}
-                onClick={() => navigate(item.id)}
+                style={{ textDecoration: 'none' }}
+                onClick={(e) => handleLinkClick(e, item.id)}
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </nav>
 
           <div className="header-actions">
-            <button type="button" className="nav-cta" onClick={() => navigate('scanner')}>
+            <a
+              href={PAGE_TO_PATH.scanner}
+              className="nav-cta"
+              style={{ textDecoration: 'none' }}
+              onClick={(e) => handleLinkClick(e, 'scanner')}
+            >
               Get Started
               <ArrowRight size={14} />
-            </button>
+            </a>
           </div>
 
           <button
@@ -135,24 +183,25 @@ export function App() {
 
         <div className={`mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
           {navItems.map((item) => (
-            <button
+            <a
               key={item.id}
-              type="button"
+              href={PAGE_TO_PATH[item.id]}
               className={`nav-btn ${page === item.id ? 'active' : ''}`}
-              onClick={() => navigate(item.id)}
+              style={{ textDecoration: 'none' }}
+              onClick={(e) => handleLinkClick(e, item.id)}
             >
               {item.label}
-            </button>
+            </a>
           ))}
-          <button
-            type="button"
+          <a
+            href={PAGE_TO_PATH.scanner}
             className="btn btn-primary"
-            style={{ marginTop: 6 }}
-            onClick={() => navigate('scanner')}
+            style={{ marginTop: 6, textDecoration: 'none' }}
+            onClick={(e) => handleLinkClick(e, 'scanner')}
           >
             Get Started
             <ArrowRight size={14} />
-          </button>
+          </a>
         </div>
       </header>
 
@@ -226,9 +275,14 @@ export function App() {
                   <button type="button" className="btn btn-primary" onClick={handleScanSample}>
                     Scan Sample App Now
                   </button>
-                  <button type="button" className="btn" onClick={() => navigate('examples')}>
+                  <a
+                    href={PAGE_TO_PATH.examples}
+                    className="btn"
+                    style={{ textDecoration: 'none' }}
+                    onClick={(e) => handleLinkClick(e, 'examples')}
+                  >
                     View Examples
-                  </button>
+                  </a>
                 </div>
               </div>
             )}
@@ -257,14 +311,13 @@ export function App() {
             reserved. Open Source under the MIT License.
           </div>
           <div className="footer-links">
-            <button
-              type="button"
+            <a
               className="footer-link"
-              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              onClick={() => navigate('changelog')}
+              href={PAGE_TO_PATH.changelog}
+              onClick={(e) => handleLinkClick(e, 'changelog')}
             >
               Changelog
-            </button>
+            </a>
             <a
               className="footer-link"
               href="https://www.npmjs.com/package/@quantumizers/agilcrypt"

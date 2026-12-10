@@ -1,4 +1,10 @@
 {
   "buildCommand": "npm run build --workspace=@quantumizers/agilcrypt && npm run build --workspace=@agilcrypt/web",
-  "outputDirectory": "apps/web/dist"
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
