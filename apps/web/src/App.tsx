@@ -17,6 +17,7 @@ import { SdkGuide } from './components/SdkGuide';
 import { ExamplesPage } from './components/ExamplesPage';
 import { AboutPqcPage } from './components/AboutPqcPage';
 import { ChangelogPage } from './components/ChangelogPage';
+import { CycloneDxPage } from './components/CycloneDxPage';
 import { PqcTopicPage, type PqcTopicId } from './components/PqcTopicPage';
 
 type Page =
@@ -25,6 +26,7 @@ type Page =
   | 'scanner'
   | 'sdk'
   | 'about'
+  | 'cyclonedx'
   | 'changelog'
   | 'pqc-hndl'
   | 'pqc-classical'
@@ -38,6 +40,7 @@ const PAGE_TO_PATH: Record<Page, string> = {
   scanner: '/scanner',
   sdk: '/sdk',
   about: '/about',
+  cyclonedx: '/cyclonedx',
   changelog: '/changelog',
   'pqc-hndl': '/pqc/harvest-now-decrypt-later',
   'pqc-classical': '/pqc/classical-algorithms',
@@ -148,6 +151,7 @@ export function App() {
     { id: 'scanner', label: 'Scanner' },
     { id: 'sdk', label: 'SDK & Steps' },
     { id: 'about', label: 'About PQC' },
+    { id: 'cyclonedx', label: 'CycloneDX' },
     { id: 'changelog', label: 'Changelog' }
   ];
 
@@ -343,7 +347,14 @@ export function App() {
         {page === 'about' && (
           <AboutPqcPage
             onOpenScanner={() => navigate('scanner')}
-            onOpenChangelog={() => navigate('changelog')}
+            onOpenCycloneDx={() => navigate('cyclonedx')}
+          />
+        )}
+
+        {page === 'cyclonedx' && (
+          <CycloneDxPage
+            onOpenScanner={() => navigate('scanner')}
+            onOpenSdk={() => navigate('sdk')}
           />
         )}
 
