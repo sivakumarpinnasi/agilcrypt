@@ -17,8 +17,19 @@ import { SdkGuide } from './components/SdkGuide';
 import { ExamplesPage } from './components/ExamplesPage';
 import { AboutPqcPage } from './components/AboutPqcPage';
 import { ChangelogPage } from './components/ChangelogPage';
+import { PqcTopicPage, type PqcTopicId } from './components/PqcTopicPage';
 
-type Page = 'home' | 'examples' | 'scanner' | 'sdk' | 'about' | 'changelog';
+type Page =
+  | 'home'
+  | 'examples'
+  | 'scanner'
+  | 'sdk'
+  | 'about'
+  | 'changelog'
+  | 'pqc-hndl'
+  | 'pqc-classical'
+  | 'pqc-agility'
+  | 'pqc-standards';
 type ScannerTab = 'findings' | 'agility' | 'cbom';
 
 const PAGE_TO_PATH: Record<Page, string> = {
@@ -27,7 +38,18 @@ const PAGE_TO_PATH: Record<Page, string> = {
   scanner: '/scanner',
   sdk: '/sdk',
   about: '/about',
-  changelog: '/changelog'
+  changelog: '/changelog',
+  'pqc-hndl': '/pqc/harvest-now-decrypt-later',
+  'pqc-classical': '/pqc/classical-algorithms',
+  'pqc-agility': '/pqc/crypto-agility',
+  'pqc-standards': '/pqc/standards'
+};
+
+const TOPIC_TO_PAGE: Record<PqcTopicId, Page> = {
+  hndl: 'pqc-hndl',
+  classical: 'pqc-classical',
+  agility: 'pqc-agility',
+  standards: 'pqc-standards'
 };
 
 function getPageFromPathname(pathname: string): Page {
@@ -67,7 +89,7 @@ export function App() {
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, nextPage: Page) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-      return; // Allow normal new-tab / middle-click behavior
+      return;
     }
     e.preventDefault();
     navigate(nextPage);
@@ -129,6 +151,17 @@ export function App() {
     { id: 'changelog', label: 'Changelog' }
   ];
 
+  const activeTopicId: PqcTopicId | null =
+    page === 'pqc-hndl'
+      ? 'hndl'
+      : page === 'pqc-classical'
+      ? 'classical'
+      : page === 'pqc-agility'
+      ? 'agility'
+      : page === 'pqc-standards'
+      ? 'standards'
+      : null;
+
   return (
     <>
       <header className="site-header">
@@ -142,7 +175,10 @@ export function App() {
             <span className="brand-mark">
               <ShieldCheck size={19} />
             </span>
-            <span className="brand-title">AGILCRYPT</span>
+            <span>
+              <span className="brand-title">AGILCRYPT</span>
+              <span className="brand-sub">By Quantumizers</span>
+            </span>
           </a>
 
           <nav className="nav" aria-label="Primary Navigation">
@@ -211,6 +247,17 @@ export function App() {
             onOpenScanner={() => navigate('scanner')}
             onOpenExamples={() => navigate('examples')}
             onOpenSdk={() => navigate('sdk')}
+            onOpenTopic={(topic) => navigate(TOPIC_TO_PAGE[topic])}
+          />
+        )}
+
+        {activeTopicId && (
+          <PqcTopicPage
+            topicId={activeTopicId}
+            onSelectTopic={(topic) => navigate(TOPIC_TO_PAGE[topic])}
+            onBackHome={() => navigate('home')}
+            onOpenScanner={() => navigate('scanner')}
+            onOpenExamples={() => navigate('examples')}
           />
         )}
 
@@ -307,8 +354,7 @@ export function App() {
         <div className="footer-inner">
           <div className="footer-copy">
             <strong>AGILCRYPT v0.2.0</strong> · &copy; {new Date().getFullYear()}{' '}
-            <strong>Quantumizers</strong> &amp; <strong>Ojanvu Quantum Labs</strong>. All rights
-            reserved. Open Source under the MIT License.
+            <strong>Quantumizers</strong>. All rights reserved. Open Source under the MIT License.
           </div>
           <div className="footer-links">
             <a

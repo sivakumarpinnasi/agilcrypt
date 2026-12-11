@@ -12,16 +12,20 @@ import {
   ShieldCheck
 } from 'lucide-react';
 
+import type { PqcTopicId } from './PqcTopicPage';
+
 interface LandingPageProps {
   onOpenScanner: () => void;
   onOpenExamples: () => void;
   onOpenSdk: () => void;
+  onOpenTopic: (topic: PqcTopicId) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenScanner,
   onOpenExamples,
-  onOpenSdk
+  onOpenSdk,
+  onOpenTopic
 }) => {
   return (
     <div className="landing">
@@ -72,7 +76,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         <div className="why-grid">
-          <button type="button" className="why-card" onClick={onOpenScanner}>
+          <button type="button" className="why-card" onClick={() => onOpenTopic('hndl')}>
             <div className="why-icon-box">
               <Clock size={20} strokeWidth={1.75} />
             </div>
@@ -86,7 +90,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={onOpenExamples}>
+          <button type="button" className="why-card" onClick={() => onOpenTopic('classical')}>
             <div className="why-icon-box">
               <Shield size={20} strokeWidth={1.75} />
             </div>
@@ -100,7 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={onOpenScanner}>
+          <button type="button" className="why-card" onClick={() => onOpenTopic('agility')}>
             <div className="why-icon-box">
               <Cpu size={20} strokeWidth={1.75} />
             </div>
@@ -114,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={onOpenSdk}>
+          <button type="button" className="why-card" onClick={() => onOpenTopic('standards')}>
             <div className="why-icon-box">
               <Boxes size={20} strokeWidth={1.75} />
             </div>

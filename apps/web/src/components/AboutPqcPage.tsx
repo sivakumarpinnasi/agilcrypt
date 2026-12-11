@@ -96,7 +96,7 @@ export const AboutPqcPage: React.FC<AboutPqcPageProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <ShieldCheck size={22} />
             <div>
-              <strong>Built by Quantumizers &amp; Ojanvu Quantum Labs</strong>
+              <strong>Built by Quantumizers</strong>
               <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
                 100% open-source (MIT) across Browser, Node.js, and Python.
               </div>
