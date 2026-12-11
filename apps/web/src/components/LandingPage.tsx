@@ -75,8 +75,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </div>
 
-        <div className="why-grid">
-          <button type="button" className="why-card" onClick={() => onOpenTopic('hndl')}>
+        <div className="learn-card">
+          <button type="button" className="learn-row" onClick={() => onOpenTopic('hndl')}>
             <div className="why-icon-box">
               <Clock size={20} strokeWidth={1.75} />
             </div>
@@ -90,7 +90,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={() => onOpenTopic('classical')}>
+          <button type="button" className="learn-row" onClick={() => onOpenTopic('classical')}>
             <div className="why-icon-box">
               <Shield size={20} strokeWidth={1.75} />
             </div>
@@ -104,7 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={() => onOpenTopic('agility')}>
+          <button type="button" className="learn-row" onClick={() => onOpenTopic('agility')}>
             <div className="why-icon-box">
               <Cpu size={20} strokeWidth={1.75} />
             </div>
@@ -118,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight size={16} className="why-arrow" />
           </button>
 
-          <button type="button" className="why-card" onClick={() => onOpenTopic('standards')}>
+          <button type="button" className="learn-row" onClick={() => onOpenTopic('standards')}>
             <div className="why-icon-box">
               <Boxes size={20} strokeWidth={1.75} />
             </div>

@@ -503,6 +503,42 @@ pre,
   color: var(--text);
 }
 
+/* Unified 4-Step Learning Card */
+.learn-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.learn-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px 24px;
+  background: var(--bg);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.learn-row:last-child {
+  border-bottom: none;
+}
+
+.learn-row:hover {
+  background: var(--surface);
+}
+
+.learn-row:hover .why-arrow {
+  transform: translateX(3px);
+  color: var(--text);
+}
+
 /* 4-Step Connected Roadmap */
 .roadmap-wrap {
   position: relative;

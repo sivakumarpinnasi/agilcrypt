@@ -11,6 +11,14 @@ interface PqcTopicPageProps {
   onOpenExamples: () => void;
 }
 
+interface SizeComparisonRow {
+  primitive: string;
+  classicalSize: string;
+  pqcTarget: string;
+  pqcSize: string;
+  consequence: string;
+}
+
 interface TopicDetail {
   id: PqcTopicId;
   stepLabel: string;
@@ -20,8 +28,11 @@ interface TopicDetail {
   subtitle: string;
   whatIsIt: string;
   whyItMatters: string;
-  keyFacts: Array<{ heading: string; detail: string }>;
-  howAgilcryptHelps: string;
+  whatToChange: string;
+  howToChange: string;
+  appImpact: string;
+  consequences: string;
+  sizeTable: SizeComparisonRow[];
   codeExampleLabel: string;
   codeExample: string;
 }
@@ -36,35 +47,40 @@ const TOPICS: Record<PqcTopicId, TopicDetail> = {
     subtitle:
       'Adversaries can harvest encrypted data now and decrypt it later once quantum computers mature, putting long-lived sensitive data at risk today.',
     whatIsIt:
-      'Harvest Now, Decrypt Later (HNDL)—also called Store Now, Decrypt Later (SNDL)—is a real-world threat model where attackers capture and archive encrypted network traffic, TLS handshakes, VPN sessions, database backups, and signed documents today, even though they cannot break the encryption yet.',
+      'Harvest Now, Decrypt Later (HNDL) is a threat model where attackers record encrypted TLS traffic, VPN sessions, backups, and archives today so they can decrypt them once Cryptographically Relevant Quantum Computers (CRQCs) arrive.',
     whyItMatters:
-      'If your data needs to remain confidential for 5, 10, or 25+ years (for example: healthcare records, financial data, intellectual property, legal contracts, or government/defense communications), waiting until quantum computers arrive is already too late. Any traffic encrypted with classical RSA or ECDH key exchange today can be retroactively decrypted once a Cryptographically Relevant Quantum Computer (CRQC) becomes available.',
-    keyFacts: [
+      'Per Mosca’s Theorem (X + Y > Z), if your data’s confidentiality shelf-life (X) plus your migration time (Y) exceeds the time until quantum computers break RSA/ECC (Z), your data is already exposed today.',
+    whatToChange:
+      'Replace classical-only TLS key exchange (ECDHE / RSA) and long-lived asymmetric data-encryption-key (DEK) wrapping with hybrid or PQC key encapsulation.',
+    howToChange:
+      'Enable TLS 1.3 with hybrid X25519MLKEM768 on load balancers/ingress, and wrap long-lived storage keys with ML-KEM-768 + AES-256-GCM.',
+    appImpact:
+      'TLS handshakes carry a slightly larger ClientHello/ServerHello (~1.2 KB extra). Existing REST/GraphQL payloads and application logic remain unchanged.',
+    consequences:
+      'Larger key-exchange packets may require checking MTU/packet fragmentation on older middleboxes/firewalls, and CPU usage for key encapsulation shifts slightly (~sub-millisecond).',
+    sizeTable: [
       {
-        heading: 'Mosca’s Theorem (X + Y > Z)',
-        detail:
-          'If your data’s required confidentiality shelf-life (X) plus the time needed to migrate your systems to PQC (Y) exceeds the time until quantum computers can break RSA/ECC (Z), your data is already at risk today.'
+        primitive: 'Key Exchange (X25519 vs Hybrid)',
+        classicalSize: '32 B pub / 32 B share',
+        pqcTarget: 'X25519 + ML-KEM-768',
+        pqcSize: '1,216 B pub / 1,120 B ct',
+        consequence: '~1.2 KB larger TLS handshake; fits in 1–2 TCP packets'
       },
       {
-        heading: 'TLS Key Exchange Is the First Target',
-        detail:
-          'Classical RSA and ECDHE key exchanges in TLS 1.2/1.3 can be recorded passively on the wire. Hybrid key exchange (e.g., X25519 + ML-KEM-768) protects sessions against retroactive decryption.'
-      },
-      {
-        heading: 'Long-Lived Backups & Archives',
-        detail:
-          'Object storage snapshots, database dumps, and encrypted messaging archives stored in cloud buckets or third-party backups must be inventoried and re-encrypted with quantum-resistant schemes.'
+        primitive: 'Symmetric Data Encryption',
+        classicalSize: 'AES-128-GCM (16 B key)',
+        pqcTarget: 'AES-256-GCM (32 B key)',
+        pqcSize: '32 B key / 16 B tag',
+        consequence: 'Negligible (~15–20% more AES rounds); full Grover resistance'
       }
     ],
-    howAgilcryptHelps:
-      'AGILCRYPT scans your source code, TLS configurations, and certificates in-browser or via CI/CD to pinpoint every classical key-exchange and asymmetric encryption call so you can prioritize data-in-transit and long-lived data-at-rest.',
     codeExampleLabel: 'Vulnerable Classical Key Exchange vs. Hybrid PQC Target',
     codeExample: `// Flagged by AGILCRYPT as quantum-vulnerable (HNDL risk):
 const ecdh = crypto.createECDH('prime256v1');
 
 // Recommended target:
 // Use TLS 1.3 with hybrid X25519MLKEM768 key exchange at the transport layer
-// and abstract key-encapsulation calls behind a configurable provider.`
+// and AES-256-GCM for long-lived data at rest.`
   },
   classical: {
     id: 'classical',
@@ -75,28 +91,40 @@ const ecdh = crypto.createECDH('prime256v1');
     subtitle:
       'Algorithms like RSA, ECDSA, and ECDH are vulnerable to Shor’s algorithm, making post-quantum and hybrid solutions essential.',
     whatIsIt:
-      'Modern public-key cryptography relies on mathematical problems—integer factorization (RSA) and discrete logarithms over finite fields or elliptic curves (ECDSA, ECDH, Ed25519, Diffie-Hellman)—that are hard for classical computers but efficiently solvable by quantum computers running Shor’s algorithm.',
+      'Shor’s algorithm solves integer factorization (RSA) and discrete logarithms (ECDSA, ECDH, Ed25519, DH) in polynomial time on a quantum computer. Grover’s algorithm halves symmetric key strength.',
     whyItMatters:
-      'Shor’s algorithm completely breaks RSA (2048/4096-bit) and ECC (P-256, P-384, Curve25519) in polynomial time on a sufficiently large fault-tolerant quantum computer. Meanwhile, Grover’s algorithm provides a quadratic speedup against symmetric ciphers and hash functions, cutting effective key strength in half (e.g., AES-128 drops to ~64-bit security, making AES-256 and SHA-256/384+ the safe baseline).',
-    keyFacts: [
+      'All classical asymmetric encryption, key exchange, and digital signatures break completely under Shor’s algorithm, while AES-128 drops to ~64-bit effective security under Grover’s algorithm.',
+    whatToChange:
+      'Replace RSA/ECDH key exchange with ML-KEM; replace RSA/ECDSA/Ed25519 signatures and JWT RS256/ES256 with ML-DSA; replace MD5/SHA-1/DES/AES-128 with SHA-256/SHA-3 and AES-256-GCM.',
+    howToChange:
+      'Audit every crypto call with AGILCRYPT, upgrade libraries to PQC-capable versions (OpenSSL 3.5+, liboqs, BouncyCastle PQC, Go crypto/mlkem), and swap primitives.',
+    appImpact:
+      'Public keys, ciphertexts, and signatures become significantly larger. JWTs, X.509 certificates, API headers, and database columns storing keys/signatures may need larger size limits.',
+    consequences:
+      'ML-DSA-65 signatures are ~51× larger than ECDSA P-256 (3,309 B vs 64 B), increasing JWT/cookie sizes, certificate chain sizes, and network bandwidth.',
+    sizeTable: [
       {
-        heading: 'Asymmetric Encryption & Key Exchange (Broken by Shor)',
-        detail:
-          'RSA-OAEP, RSA-PKCS1, ECDH, X25519, and Diffie-Hellman must migrate to lattice-based Key Encapsulation Mechanisms such as ML-KEM (FIPS 203).'
+        primitive: 'Asymmetric KEM (RSA-2048)',
+        classicalSize: '256 B pub / 256 B ct',
+        pqcTarget: 'ML-KEM-768 (FIPS 203)',
+        pqcSize: '1,184 B pub / 1,088 B ct',
+        consequence: '~4.5× larger public key & ciphertext; fast lattice ops'
       },
       {
-        heading: 'Digital Signatures & JWTs (Broken by Shor)',
-        detail:
-          'RSA-PSS, ECDSA, Ed25519, and JWTs signed with RS256/ES256/EdDSA must transition to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).'
+        primitive: 'Digital Signature (ECDSA P-256)',
+        classicalSize: '64 B pub / 64 B sig',
+        pqcTarget: 'ML-DSA-65 (FIPS 204)',
+        pqcSize: '1,952 B pub / 3,309 B sig',
+        consequence: '~51× larger signature; check HTTP header & DB column limits'
       },
       {
-        heading: 'Symmetric Ciphers & Hashes (Weakened by Grover)',
-        detail:
-          'AES-256-GCM, ChaCha20-Poly1305, SHA-256, SHA-384, SHA-512, and SHA-3 remain quantum-resistant; legacy MD5, SHA-1, DES, 3DES, and RC4 must be eliminated immediately.'
+        primitive: 'Stateless Hash Sig (Fallback)',
+        classicalSize: '64 B sig',
+        pqcTarget: 'SLH-DSA-128s (FIPS 205)',
+        pqcSize: '32 B pub / 7,856 B sig',
+        consequence: 'Very large signatures & slower signing; best for firmware/root CAs'
       }
     ],
-    howAgilcryptHelps:
-      'AGILCRYPT classifies every detected primitive into quantum-safe, quantum-weak, or quantum-vulnerable, and maps each finding directly to its NIST PQC replacement.',
     codeExampleLabel: 'Classical Algorithm Risk Classification in AGILCRYPT',
     codeExample: `// Critical (quantum-vulnerable):
 crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -118,28 +146,33 @@ crypto.createCipheriv('aes-256-gcm', key256, iv);`
     subtitle:
       'Cryptographic migrations take years. Building Crypto-Agility early prepares your applications and infrastructure for long-term security.',
     whatIsIt:
-      'Crypto-Agility is the architectural ability of a software system to swap cryptographic algorithms, key sizes, protocols, certificates, and providers quickly—via configuration or policy—without rewriting application business logic or causing downtime.',
+      'Crypto-Agility is the ability to swap cryptographic algorithms, key sizes, protocols, and providers via configuration or policy without rewriting application business logic.',
     whyItMatters:
-      'Historical migrations (such as SHA-1 to SHA-256, or TLS 1.0 to TLS 1.3) took enterprises 5–10 years because algorithm names were hardcoded across thousands of source files, config templates, and third-party libraries. PQC migration is significantly larger because key sizes, signature sizes, and certificate chains change too.',
-    keyFacts: [
+      'Hardcoded algorithm strings ("RSA", "SHA256withECDSA", "aes-128-cbc") scattered across services turn every cryptographic upgrade into a multi-year engineering project.',
+    whatToChange:
+      'Remove hardcoded algorithm literals, concrete class instantiations (e.g. RSA.Create(), Cipher.getInstance("RSA")), and static keys/certs committed to source control.',
+    howToChange:
+      'Introduce a thin crypto provider/abstraction layer, load algorithm suites from environment/KMS config, and enforce AGILCRYPT --min-score and --fail-on gates in CI/CD.',
+    appImpact:
+      'Applications become policy-driven: switching from classical to hybrid or PQC requires a config change and key rotation rather than a code rewrite.',
+    consequences:
+      'Requires upfront refactoring of hardcoded crypto helpers and updating schemas/buffers for variable key & signature lengths, but eliminates future emergency rewrites.',
+    sizeTable: [
       {
-        heading: 'Eliminate Hardcoded Algorithms',
-        detail:
-          'Move literal strings like "RSA", "SHA256withECDSA", or "aes-128-cbc" out of source code and into environment variables, KMS policies, or dependency-injected crypto providers.'
+        primitive: 'DB / Schema Buffers',
+        classicalSize: 'VARCHAR(512) / 256 B',
+        pqcTarget: 'TEXT / BLOB (4–16 KB)',
+        pqcSize: '1.2 KB – 8 KB+',
+        consequence: 'Prevents truncation errors when rotating from RSA/ECC to PQC'
       },
       {
-        heading: 'Design for Larger Keys & Signatures',
-        detail:
-          'ML-KEM and ML-DSA keys and signatures are larger than ECC. Abstracting serialization, token formats, and database column sizes early prevents painful schema and protocol rewrites later.'
-      },
-      {
-        heading: 'Measure Progress Continuously',
-        detail:
-          'Track your Crypto-Agility Score (0–100) and Hardcoded Crypto % in CI/CD so new pull requests do not reintroduce hardcoded or quantum-vulnerable primitives.'
+        primitive: 'JWT / Auth Headers',
+        classicalSize: '~300–500 B token',
+        pqcTarget: 'ML-DSA-44/65 or opaque ref',
+        pqcSize: '~3–5 KB token',
+        consequence: 'May exceed 4 KB cookie limit; use Authorization header or session IDs'
       }
     ],
-    howAgilcryptHelps:
-      'AGILCRYPT scores every repository from 0–100 (Grade A–F), separates hardcoded calls from configurable/abstracted patterns, and enforces --min-score and --fail-on gates in CI/CD.',
     codeExampleLabel: 'Hardcoded vs. Crypto-Agile Pattern',
     codeExample: `// Hardcoded (low agility):
 const hash = crypto.createHash('sha1').update(data).digest('hex');
@@ -157,28 +190,33 @@ const hash = crypto.createHash(algorithm).update(data).digest('hex');`
     subtitle:
       'NIST (FIPS 203/204/205: ML-KEM, ML-DSA, SLH-DSA) and CycloneDX 1.6 CBOMs are standardizing post-quantum readiness across the industry.',
     whatIsIt:
-      'Global standards bodies have finalized the first generation of Post-Quantum Cryptography algorithms alongside standardized machine-readable inventories (CBOMs) so organizations can audit, report, and migrate uniformly.',
+      'NIST has standardized ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205), while OWASP CycloneDX 1.6 standardized the Cryptography Bill of Materials (CBOM).',
     whyItMatters:
-      'Compliance frameworks (including CNSA 2.0, NIST IR 8547, and enterprise supply-chain security mandates) increasingly require organizations to maintain a Cryptography Bill of Materials (CBOM) before and during PQC transition.',
-    keyFacts: [
+      'Enterprise security audits and regulatory timelines (CNSA 2.0, NIST IR 8547) increasingly require machine-readable CBOMs and phased PQC transition plans.',
+    whatToChange:
+      'Adopt CycloneDX 1.6 CBOM generation and SARIF 2.1.0 reporting in your build pipelines, and track third-party crypto library PQC support.',
+    howToChange:
+      'Run @quantumizers/agilcrypt or Python agilcrypt in CI/CD to export .cbom.cdx.json and .sarif.json artifacts on every release.',
+    appImpact:
+      'Zero runtime overhead on your production app—CBOM & SARIF generation runs at build/audit time and feeds directly into security dashboards.',
+    consequences:
+      'Gives security and compliance teams full visibility into every algorithm, key size, certificate, and dependency before mandating PQC cutovers.',
+    sizeTable: [
       {
-        heading: 'NIST FIPS 203 — ML-KEM (formerly Kyber)',
-        detail:
-          'Standardized lattice-based Key Encapsulation Mechanism (ML-KEM-512, ML-KEM-768, ML-KEM-1024) replacing RSA and ECDH for key establishment.'
+        primitive: 'FIPS 203 (ML-KEM-768)',
+        classicalSize: 'Replaces RSA-2048 / ECDH',
+        pqcTarget: 'NIST Security Level 3',
+        pqcSize: '1,184 B pub / 1,088 B ct',
+        consequence: 'Recommended default for general TLS & key encapsulation'
       },
       {
-        heading: 'NIST FIPS 204 & 205 — ML-DSA & SLH-DSA',
-        detail:
-          'ML-DSA (formerly Dilithium) and stateless hash-based SLH-DSA (formerly SPHINCS+) replace RSA, ECDSA, and Ed25519 for digital signatures.'
-      },
-      {
-        heading: 'OWASP CycloneDX 1.6 CBOM & SARIF 2.1.0',
-        detail:
-          'CycloneDX 1.6 natively models cryptographic-asset components (algorithmProperties, protocolProperties, certificateProperties) alongside SBOM dependencies, while SARIF 2.1.0 integrates findings into GitHub Code Scanning.'
+        primitive: 'FIPS 204 (ML-DSA-65)',
+        classicalSize: 'Replaces ECDSA P-256 / RSA',
+        pqcTarget: 'NIST Security Level 3',
+        pqcSize: '1,952 B pub / 3,309 B sig',
+        consequence: 'Recommended default for code signing, certs, and tokens'
       }
     ],
-    howAgilcryptHelps:
-      'AGILCRYPT generates standards-compliant OWASP CycloneDX 1.6 CBOMs (.cbom.cdx.json) and SARIF 2.1.0 reports (.sarif.json) directly in your browser, Node.js, or Python.',
     codeExampleLabel: 'CycloneDX 1.6 CBOM Output Structure',
     codeExample: `{
   "bomFormat": "CycloneDX",
@@ -238,7 +276,6 @@ export const PqcTopicPage: React.FC<PqcTopicPageProps> = ({
           </div>
         </div>
 
-        {/* Topic Switcher Tabs */}
         <div className="tabs" style={{ marginBottom: 0 }}>
           {(['hndl', 'classical', 'agility', 'standards'] as PqcTopicId[]).map((id, index) => (
             <button
@@ -274,38 +311,70 @@ export const PqcTopicPage: React.FC<PqcTopicPageProps> = ({
         </div>
       </div>
 
-      {/* Key Technical Details */}
-      <div className="card">
-        <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem' }}>Key Technical Details</h3>
-        <div style={{ display: 'grid', gap: 12 }}>
-          {topic.keyFacts.map((fact, idx) => (
-            <div
-              key={idx}
-              style={{
-                padding: 16,
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                borderRadius: 8
-              }}
-            >
-              <strong style={{ display: 'block', marginBottom: 4, fontSize: '0.93rem' }}>
-                {fact.heading}
-              </strong>
-              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--muted)', lineHeight: 1.6 }}>
-                {fact.detail}
-              </p>
-            </div>
-          ))}
+      {/* What to Change / How to Change / App Impact / Consequences */}
+      <div className="why-grid">
+        <div className="card">
+          <div className="metric-label" style={{ marginBottom: 8 }}>What to Change</div>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.65 }}>
+            {topic.whatToChange}
+          </p>
+        </div>
+
+        <div className="card">
+          <div className="metric-label" style={{ marginBottom: 8 }}>How to Change</div>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.65 }}>
+            {topic.howToChange}
+          </p>
+        </div>
+
+        <div className="card">
+          <div className="metric-label" style={{ marginBottom: 8 }}>What Happens in Your App</div>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.65 }}>
+            {topic.appImpact}
+          </p>
+        </div>
+
+        <div className="card">
+          <div className="metric-label" style={{ marginBottom: 8 }}>Consequences &amp; Trade-offs</div>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.65 }}>
+            {topic.consequences}
+          </p>
         </div>
       </div>
 
-      {/* How AGILCRYPT Helps + Code Example */}
+      {/* Key & Signature Size Comparison Table */}
       <div className="card">
-        <h3 style={{ margin: '0 0 8px', fontSize: '1.05rem' }}>How AGILCRYPT Helps</h3>
-        <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: 'var(--muted)' }}>
-          {topic.howAgilcryptHelps}
-        </p>
+        <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem' }}>
+          Key, Ciphertext &amp; Signature Size Impact
+        </h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Primitive / Area</th>
+                <th>Classical Size</th>
+                <th>PQC Target</th>
+                <th>PQC Size</th>
+                <th>App &amp; Infrastructure Consequence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topic.sizeTable.map((row, idx) => (
+                <tr key={idx}>
+                  <td><strong>{row.primitive}</strong></td>
+                  <td><code>{row.classicalSize}</code></td>
+                  <td><span className="badge badge-quantum-safe">{row.pqcTarget}</span></td>
+                  <td><code>{row.pqcSize}</code></td>
+                  <td style={{ color: 'var(--muted)' }}>{row.consequence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
+      {/* Code Example */}
+      <div className="card">
         <div className="metric-label" style={{ marginBottom: 8 }}>
           {topic.codeExampleLabel}
         </div>
