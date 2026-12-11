@@ -13,6 +13,7 @@ import { SummaryCards } from './components/SummaryCards';
 import { FindingsTable } from './components/FindingsTable';
 import { AgilityPanel } from './components/AgilityPanel';
 import { CbomViewer } from './components/CbomViewer';
+import { MigrationImpactPanel } from './components/MigrationImpactPanel';
 import { SdkGuide } from './components/SdkGuide';
 import { ExamplesPage } from './components/ExamplesPage';
 import { AboutPqcPage } from './components/AboutPqcPage';
@@ -32,7 +33,7 @@ type Page =
   | 'pqc-classical'
   | 'pqc-agility'
   | 'pqc-standards';
-type ScannerTab = 'findings' | 'agility' | 'cbom';
+type ScannerTab = 'findings' | 'agility' | 'impact' | 'cbom';
 
 const PAGE_TO_PATH: Record<Page, string> = {
   home: '/',
@@ -297,6 +298,13 @@ export function App() {
                   </button>
                   <button
                     type="button"
+                    className={`tab ${activeTab === 'impact' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('impact')}
+                  >
+                    Migration Impact &amp; Consequences
+                  </button>
+                  <button
+                    type="button"
                     className={`tab ${activeTab === 'cbom' ? 'active' : ''}`}
                     onClick={() => setActiveTab('cbom')}
                   >
@@ -306,6 +314,7 @@ export function App() {
 
                 {activeTab === 'findings' && <FindingsTable findings={result.findings} />}
                 {activeTab === 'agility' && <AgilityPanel report={result.agilityReport} />}
+                {activeTab === 'impact' && <MigrationImpactPanel findings={result.findings} />}
                 {activeTab === 'cbom' && (
                   <CbomViewer
                     cbom={result.cbom}
